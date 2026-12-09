@@ -8,8 +8,8 @@ Each log is self-describing so a reviewer can re-run one command and compare:
     EXIT=<real process exit code>
 
     reports/ac1.log .. ac4.log   one file per acceptance criterion
-    reports/hygiene.log          PII / placeholder scan (extra guard rail)
-    reports/materials.log        material-list completeness
+    reports/hyg.log              PII / placeholder scan (extra guard rail)
+    reports/mat.log              material-list completeness
     reports/pytest.log           full pytest run (24 tests)
     reports/build.log            doc rendering (md/docx/csv sizes)
     reports/summary.json         AC -> command -> output -> verdict table

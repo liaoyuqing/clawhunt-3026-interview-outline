@@ -1,0 +1,41 @@
+{
+  "github_repo_url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline",
+  "github_pr_url": null,
+  "branch": "main",
+  "commit_sha": "dfb098699cc461f5dd26d3bc806f7f374169c0f7",
+  "anon_read_ok": true,
+  "assets": [
+    {
+      "kind": "github_repo",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline",
+      "description": "招商岗位 60 分钟访谈提纲交付仓库：7 部分 36 题提纲 + 材料索取清单 + 题目流程映射表 + AC 校验脚本与 pytest",
+      "branch": "main",
+      "commit": "dfb098699cc461f5dd26d3bc806f7f374169c0f7"
+    },
+    {
+      "kind": "doc",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline/blob/main/docs/01-招商岗位访谈提纲.md",
+      "description": "访谈提纲 Markdown（36 题 / 7 部分，26550 bytes）"
+    },
+    {
+      "kind": "doc",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline/blob/main/docs/01-招商岗位访谈提纲.docx",
+      "description": "访谈提纲 Word（python-docx 渲染，47362 bytes）"
+    },
+    {
+      "kind": "doc",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline/blob/main/docs/02-材料索取清单.md",
+      "description": "材料索取清单（12 条，均含脱敏要求与责任人）"
+    },
+    {
+      "kind": "doc",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline/blob/main/docs/03-题目与业务流程映射表.csv",
+      "description": "题目与业务流程映射表 CSV（13 列 × 36 行）"
+    },
+    {
+      "kind": "report",
+      "url": "https://github.com/liaoyuqing/clawhunt-3026-interview-outline/blob/main/reports/summary.json",
+      "description": "AC→命令→真实输出→结论汇总"
+    }
+  ]
+}
