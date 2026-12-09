@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[NAME] PASS docs_files=8 expected=8 utf8_strict=true
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0

@@ -5,6 +5,7 @@ COMMAND=python scripts/validate_outline.py
 [AC4] PASS price_numbers=0 scanned_fields=140 banned_digits_in_prose=true
 [HYG] PASS scanned=85 pii=0 placeholders=0
 [MAT] PASS items=12 redacted=12
-[SUMMARY] PASS checks=6 failed=0
+[NAME] PASS docs_files=8 expected=8 utf8_strict=true
+[SUMMARY] PASS checks=7 failed=0
 EXIT=0
 RESULT=PASS

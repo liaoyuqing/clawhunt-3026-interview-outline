@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 
 from docx import Document
@@ -23,6 +24,26 @@ from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
+# 交付物文件名写死成常量，避免由系统默认编码或标题拼接产生意外文件名；
+# main() 末尾会用 os.listdir 的真实字节逐一比对，误码名直接判失败。
+OUTLINE_MD = "01-招商岗位访谈提纲.md"
+OUTLINE_DOCX = "01-招商岗位访谈提纲.docx"
+MATERIALS_MD = "02-材料索取清单.md"
+MATERIALS_DOCX = "02-材料索取清单.docx"
+MAPPING_MD = "03-题目与业务流程映射表.md"
+MAPPING_CSV = "03-题目与业务流程映射表.csv"
+MAPPING_DOCX = "03-题目与业务流程映射表.docx"
+ACCEPTANCE_MD = "ACCEPTANCE.md"
+EXPECTED_DOCS = (
+    ACCEPTANCE_MD,
+    OUTLINE_MD,
+    OUTLINE_DOCX,
+    MATERIALS_MD,
+    MATERIALS_DOCX,
+    MAPPING_MD,
+    MAPPING_CSV,
+    MAPPING_DOCX,
+)
 CJK_FONT = "宋体"
 LATIN_FONT = "Consolas"
 BODY_PT = 10.5
@@ -39,7 +60,8 @@ TICK = chr(96)
 
 
 def load(name):
-    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
+    # 读 JSON 显式 utf-8：不依赖进程/系统默认编码，zh-CN 环境默认 cp936 会乱码。
+    return json.loads((ROOT / "data" / name).read_text(encoding="utf-8", errors="strict"))
 
 
 def all_questions(outline):
@@ -240,7 +262,8 @@ def render_mapping_md(outline):
 
 
 def write_mapping_csv(outline, path):
-    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+    # utf-8-sig 便于 Excel 直开；写入编码显式，不依赖 locale。
+    with path.open("w", encoding="utf-8-sig", newline="", errors="strict") as handle:
         writer = csv.writer(handle)
         writer.writerow(["question_id", "section_no", "section_name", "kind", "event_kind", "required",
                          "minutes", "business_process", "module", "db_fields", "question_text",
@@ -457,18 +480,29 @@ def main() -> int:
     outline = load("outline.json")
     materials = load("materials.json")
 
-    (DOCS / "01-招商岗位访谈提纲.md").write_text(render_outline_md(outline), encoding="utf-8")
-    (DOCS / "02-材料索取清单.md").write_text(render_materials_md(materials), encoding="utf-8")
-    (DOCS / "03-题目与业务流程映射表.md").write_text(render_mapping_md(outline), encoding="utf-8")
-    csv_path = write_mapping_csv(outline, DOCS / "03-题目与业务流程映射表.csv")
+    (DOCS / OUTLINE_MD).write_text(render_outline_md(outline), encoding="utf-8")
+    (DOCS / MATERIALS_MD).write_text(render_materials_md(materials), encoding="utf-8")
+    (DOCS / MAPPING_MD).write_text(render_mapping_md(outline), encoding="utf-8")
+    csv_path = write_mapping_csv(outline, DOCS / MAPPING_CSV)
 
-    build_outline_docx(outline, DOCS / "01-招商岗位访谈提纲.docx")
-    build_materials_docx(materials, DOCS / "02-材料索取清单.docx")
-    build_mapping_docx(outline, DOCS / "03-题目与业务流程映射表.docx")
+    build_outline_docx(outline, DOCS / OUTLINE_DOCX)
+    build_materials_docx(materials, DOCS / MATERIALS_DOCX)
+    build_mapping_docx(outline, DOCS / MAPPING_DOCX)
+    assert csv_path.exists()
 
     for path in sorted(DOCS.iterdir()):
         if path.is_file():
             print("WROTE " + path.name + " " + str(path.stat().st_size) + " bytes")
+
+    # 文件名回归：按 os.listdir 拿到的真实名字逐字节比对（不经过控制台编码），
+    # 任何误码名、缺文件、多文件都在这里判失败，而不是等复核方发现。
+    actual = sorted(entry.name for entry in os.scandir(DOCS) if entry.is_file())
+    if actual != sorted(EXPECTED_DOCS):
+        print("BAD_FILENAMES " + json.dumps(actual, ensure_ascii=False))
+        print("EXPECTED " + json.dumps(sorted(EXPECTED_DOCS), ensure_ascii=False))
+        print("RESULT=FAIL")
+        return 3
+    print("FILENAMES_OK count=" + str(len(actual)) + " encoding_checked=true")
     print("RESULT=OK")
     return 0
 

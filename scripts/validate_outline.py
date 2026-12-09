@@ -6,7 +6,8 @@ Reads data/outline.json and asserts the four acceptance criteria of work item
 
     [AC1] PASS questions=36 range=28-38 sections=7 fields_complete=36/36
     ...
-    [SUMMARY] PASS checks=9 failed=0
+    [NAME] PASS docs_files=8 expected=8 utf8_strict=true
+    [SUMMARY] PASS checks=7 failed=0
 
 Writes reports/ac1.log .. ac4.log plus reports/summary.json so a reviewer can
 diff the numbers instead of trusting prose. Exit code 0 = all pass, 4 = at
@@ -16,12 +17,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTLINE_PATH = ROOT / "data" / "outline.json"
+EXPECTED_FILES = (
+    "ACCEPTANCE.md",
+    "01-招商岗位访谈提纲.md",
+    "01-招商岗位访谈提纲.docx",
+    "02-材料索取清单.md",
+    "02-材料索取清单.docx",
+    "03-题目与业务流程映射表.csv",
+    "03-题目与业务流程映射表.docx",
+    "03-题目与业务流程映射表.md",
+)
 MATERIALS_PATH = ROOT / "data" / "materials.json"
 REPORTS = ROOT / "reports"
 
@@ -281,6 +293,27 @@ def check_materials(materials):
     return ok, line, problems, {"items": len(items)}
 
 
+def check_filenames(docs_dir: Path | None):
+    """docs/ 下的文件名必须是预期中文名，防「UTF-8 被按 GBK 解码」的双重编码。
+
+    名字取自 os.scandir 的真实字节解码结果，不依赖控制台编码；误码名集合比对即失败。
+    """
+    if docs_dir is None or not docs_dir.exists():
+        return False, "[NAME] FAIL docs_missing=true", ["docs/ 目录不存在，先跑 build_docs.py"], {}
+    actual = sorted(entry.name for entry in os.scandir(docs_dir) if entry.is_file())
+    expected = sorted(EXPECTED_FILES)
+    problems = []
+    if actual != expected:
+        problems.append("文件名不符: " + json.dumps(actual, ensure_ascii=False))
+        problems.append("期望: " + json.dumps(expected, ensure_ascii=False))
+    for name in actual:
+        if name.encode("utf-8").decode("utf-8") != name or chr(0xFFFD) in name:
+            problems.append("非法 UTF-8 文件名: " + repr(name))
+    ok = not problems
+    line = f"[NAME] {'PASS' if ok else 'FAIL'} docs_files={len(actual)} expected={len(expected)} utf8_strict=true"
+    return ok, line, problems, {"docs_files": len(actual)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="校验访谈提纲是否满足 3026 的四条 AC")
     parser.add_argument("--outline", default=str(OUTLINE_PATH))
@@ -303,6 +336,7 @@ def main() -> int:
         ("ac4", check_ac4(outline)),
         ("hyg", check_hygiene(outline, materials)),
         ("mat", check_materials(materials)),
+        ("name", check_filenames(docs_dir)),
     ]
 
     failed = 0

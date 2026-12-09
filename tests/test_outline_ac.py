@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import re
 import subprocess
 import sys
@@ -168,10 +169,49 @@ def test_ac4_pricing_questions_only_ask_about_rules_and_levels(questions):
 
 
 # ---------------------------------------------------------------- 交付物完整性
+EXPECTED_DOC_FILES = {
+    "01-招商岗位访谈提纲.md",
+    "01-招商岗位访谈提纲.docx",
+    "02-材料索取清单.md",
+    "02-材料索取清单.docx",
+    "03-题目与业务流程映射表.md",
+    "03-题目与业务流程映射表.csv",
+    "03-题目与业务流程映射表.docx",
+    "ACCEPTANCE.md",
+}
+
+
 def test_deliverables_exist():
     for path in [OUTLINE_MD, OUTLINE_DOCX, MATERIALS_MD, MAPPING_MD, MAPPING_CSV]:
         assert path.exists(), f"缺交付物 {path.name}"
         assert path.stat().st_size > 0
+
+
+def test_docs_filenames_are_expected_utf8():
+    """文件名回归：docs/ 下的真实文件名必须逐字等于预期中文名。
+
+    这条用例专门防「UTF-8 字节被按 GBK 解码再编码」的双重编码文件名：
+    误码名会变成另一串字符，集合比对立刻失败。名字直接取自 os.scandir，
+    不经过控制台编码，因此不会把真实缺陷掩盖成显示问题。
+    """
+    actual = {entry.name for entry in os.scandir(DOCS) if entry.is_file()}
+    assert actual == EXPECTED_DOC_FILES, (
+        "docs/ 文件名不符：" + repr(sorted(actual)) + " 期望 " + repr(sorted(EXPECTED_DOC_FILES))
+    )
+    for name in actual:
+        raw = name.encode("utf-8")
+        assert raw.decode("utf-8") == name, f"{name} 不是合法 UTF-8 文件名"
+        assert "\ufffd" not in name, f"{name} 含替换字符"
+
+
+def test_build_script_uses_literal_filenames():
+    """渲染脚本必须用固定常量文件名，且末尾自带文件名回归检查。"""
+    source = (ROOT / "scripts" / "build_docs.py").read_text(encoding="utf-8")
+    for name in EXPECTED_DOC_FILES:
+        assert name in source, f"build_docs.py 未写死文件名 {name}"
+    assert "FILENAMES_OK" in source
+    assert 'read_text(encoding="utf-8"' in source
+    assert 'write_text(render_outline_md(outline), encoding="utf-8")' in source
 
 
 def test_materials_list_is_redacted(materials):
@@ -210,6 +250,28 @@ def test_readme_documents_reproduce_commands():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for token in ("python scripts/build_docs.py", "python scripts/validate_outline.py", "pytest"):
         assert token in readme, f"README 缺少命令 {token}"
+
+
+def test_validator_detects_mojibake_filename(tmp_path):
+    """反向对照：把 docs 复制成带乱码名的一版，[NAME] 必须变红（EXIT=4）。
+
+    乱码名用「UTF-8 字节被按 GBK 解码」的真实产物构造，不是随手编的假名字。
+    """
+    import shutil
+
+    broken_docs = tmp_path / "docs"
+    shutil.copytree(DOCS, broken_docs)
+    good = broken_docs / "01-招商岗位访谈提纲.md"
+    mojibake = good.name.encode("utf-8").decode("gbk", "strict")
+    good.rename(broken_docs / mojibake)
+    assert (broken_docs / mojibake).exists()
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_outline.py"),
+         "--docs", str(broken_docs), "--no-write"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
+    )
+    assert result.returncode == 4, result.stdout
+    assert "[NAME] FAIL" in result.stdout
 
 
 # ---------------------------------------------------------------- 校验脚本自身

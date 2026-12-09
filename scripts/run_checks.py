@@ -10,7 +10,8 @@ Each log is self-describing so a reviewer can re-run one command and compare:
     reports/ac1.log .. ac4.log   one file per acceptance criterion
     reports/hyg.log              PII / placeholder scan (extra guard rail)
     reports/mat.log              material-list completeness
-    reports/pytest.log           full pytest run (24 tests)
+    reports/name.log             docs/ filename regression (UTF-8, no mojibake)
+    reports/pytest.log           full pytest run (26 tests)
     reports/build.log            doc rendering (md/docx/csv sizes)
     reports/summary.json         AC -> command -> output -> verdict table
 """
@@ -29,10 +30,15 @@ PY = sys.executable
 DISPLAY_PY = "python"
 
 
+# 子进程的 stdout 一旦被管道接走，Windows 会按 cp936 编码，中文文件名就会变成
+# 乱码字节。这里强制子进程用 UTF-8 输出，父进程也按 UTF-8 解码，两端编码必须一致。
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+
+
 def run(args, cwd=ROOT):
     # encoding 显式指定：Windows 默认 GBK 会把中文输出解成乱码甚至抛 UnicodeDecodeError
     proc = subprocess.run(args, cwd=str(cwd), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+                          encoding="utf-8", errors="replace", env=CHILD_ENV)
     return proc.returncode, proc.stdout, proc.stderr
 
 
@@ -56,6 +62,11 @@ def log(path: Path, command: str, code: int, out: str, err: str, note: str = "")
 
 
 def main() -> int:
+    # 控制台本身可能是 GBK：这里放宽成 UTF-8，避免打印中文文件名时抛 UnicodeEncodeError
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     REPORTS.mkdir(parents=True, exist_ok=True)
     summary = {"pid": 3026, "checks": []}
 
@@ -72,7 +83,7 @@ def main() -> int:
                    f"RESULT={'PASS' if val_code == 0 else 'FAIL'}"]) + "\n", encoding="utf-8")
 
     # validator already wrote ac1..ac4 logs; rewrite them with the command line attached
-    for name in ("ac1", "ac2", "ac3", "ac4", "hyg", "mat"):
+    for name in ("ac1", "ac2", "ac3", "ac4", "hyg", "mat", "name"):
         path = REPORTS / f"{name}.log"
         text = path.read_text(encoding="utf-8") if path.exists() else ""
         lines = text.rstrip().splitlines()
@@ -81,9 +92,10 @@ def main() -> int:
 
     pytest_cmd = f"{DISPLAY_PY} -m pytest -v"
     pt_code, pt_out, pt_err = run([PY, "-m", "pytest", "-v"])
-    log(REPORTS / "pytest.log", pytest_cmd, pt_code, pt_out, pt_err, "24 条用例：AC1-AC4 断言 + 2 条反向对照")
+    log(REPORTS / "pytest.log", pytest_cmd, pt_code, pt_out, pt_err,
+        "26 条用例：AC1-AC4 + 文件名 UTF-8 回归 + 2 条反向对照")
 
-    for name in ("ac1", "ac2", "ac3", "ac4"):
+    for name in ("ac1", "ac2", "ac3", "ac4", "name"):
         text = (REPORTS / f"{name}.log").read_text(encoding="utf-8")
         head = text.splitlines()[1] if len(text.splitlines()) > 1 else ""
         summary["checks"].append({

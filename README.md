@@ -15,7 +15,7 @@
 | `data/materials.json` | 材料索取清单数据源：12 条，每条含脱敏要求、责任人、对应题号 |
 | `scripts/build_docs.py` | 由数据源渲染 Markdown / Word(.docx) / CSV（python-docx，字体与行距固定） |
 | `scripts/validate_outline.py` | 按 AC1–AC4 逐条校验，打印 `[AC1] PASS ...` 机器行，写 `reports/ac1.log`…`ac4.log` 与 `reports/summary.json` |
-| `tests/test_outline_ac.py` | pytest：每条 AC 独立断言 + 两个反向对照（注入价格数字、删到 27 题必须变红） |
+| `tests/test_outline_ac.py` | pytest：每条 AC 独立断言 + 两个反向对照（注入价格数字、删到 26 题必须变红）+ 文件名 UTF-8 回归 |
 | `docs/01-招商岗位访谈提纲.md` / `.docx` | 交付物 1：访谈提纲 |
 | `docs/02-材料索取清单.md` / `.docx` | 交付物 2：材料索取清单 |
 | `docs/03-题目与业务流程映射表.md` / `.csv` / `.docx` | 交付物 3：题目 × 流程 × 模块 × 落库字段 |
@@ -26,6 +26,7 @@
 - Python 3.11+
 - 依赖：`python-docx`（写 Word）、`pytest`（跑用例）；`scripts/validate_outline.py` 只用标准库
 - 无网络调用、无外部账号、无密钥；不引入任何第三方数据 SDK
+- **需要 UTF-8 环境**：文档由 `scripts/build_docs.py` 生成，脚本里读写 JSON / CSV / Markdown 全部显式 `encoding="utf-8"`，交付物文件名写死为常量，并在 `main()` 末尾用 `os.scandir` 按真实字节回归比对（打印 `FILENAMES_OK`）。若把文件拷到 GBK 默认编码的控制台里再转存，文件名可能被双重编码成乱码（`01-鎷涘晢宀椾綅…`），此时重跑一次生成脚本即可恢复。解包 tarball 若出现乱码名，用 `tar --options hdrcharset=UTF-8 -xzf …` 重新解包。
 
 安装：
 
@@ -50,7 +51,8 @@ python -m pytest -q                   # 跑断言与反向对照
 [AC4] PASS price_numbers=0 scanned_fields=140 banned_digits_in_prose=true
 [HYG] PASS scanned=85 pii=0 placeholders=0
 [MAT] PASS items=12 redacted=12
-[SUMMARY] PASS checks=6 failed=0
+[NAME] PASS docs_files=8 expected=8 utf8_strict=true
+[SUMMARY] PASS checks=7 failed=0
 ```
 
 ## 验收标准 → 产物 → 证据
