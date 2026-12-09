@@ -30,7 +30,9 @@ DISPLAY_PY = "python"
 
 
 def run(args, cwd=ROOT):
-    proc = subprocess.run(args, cwd=str(cwd), capture_output=True, text=True)
+    # encoding 显式指定：Windows 默认 GBK 会把中文输出解成乱码甚至抛 UnicodeDecodeError
+    proc = subprocess.run(args, cwd=str(cwd), capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
     return proc.returncode, proc.stdout, proc.stderr
 
 

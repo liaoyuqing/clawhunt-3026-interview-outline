@@ -217,7 +217,7 @@ def test_validator_script_passes():
     """独立复跑校验脚本，确认它不是只被 pytest 里的断言「手动对齐」过。"""
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "validate_outline.py"), "--no-write"],
-        capture_output=True, text=True, cwd=str(ROOT),
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "[SUMMARY] PASS" in result.stdout
@@ -232,7 +232,7 @@ def test_validator_detects_price_number(tmp_path):
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "validate_outline.py"),
          "--outline", str(broken), "--no-write"],
-        capture_output=True, text=True, cwd=str(ROOT),
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
     )
     assert result.returncode == 4, result.stdout
     assert "[AC4] FAIL" in result.stdout
@@ -249,7 +249,7 @@ def test_validator_detects_question_shortfall(tmp_path):
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "validate_outline.py"),
          "--outline", str(broken), "--no-write"],
-        capture_output=True, text=True, cwd=str(ROOT),
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
     )
     assert result.returncode == 4, result.stdout
     assert "[AC1] FAIL" in result.stdout
