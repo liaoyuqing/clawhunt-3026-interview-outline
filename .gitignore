@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 reports/*.tmp.json
 session-id.txt
+REQUIREMENT.md
 REVIEW.md
 assets.json
 _*.json
