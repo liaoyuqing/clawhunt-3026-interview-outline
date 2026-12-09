@@ -1,0 +1,12 @@
+COMMAND=python scripts/build_docs.py
+NOTE=渲染 docs/：md + docx + csv
+WROTE 01-招商岗位访谈提纲.docx 47362 bytes
+WROTE 01-招商岗位访谈提纲.md 26550 bytes
+WROTE 02-材料索取清单.docx 39863 bytes
+WROTE 02-材料索取清单.md 5110 bytes
+WROTE 03-题目与业务流程映射表.csv 11459 bytes
+WROTE 03-题目与业务流程映射表.docx 38994 bytes
+WROTE 03-题目与业务流程映射表.md 9777 bytes
+RESULT=OK
+EXIT=0
+RESULT=PASS

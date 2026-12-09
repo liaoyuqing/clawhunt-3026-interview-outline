@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[HYG] PASS scanned=85 pii=0 placeholders=0
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0

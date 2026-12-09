@@ -1,0 +1,10 @@
+COMMAND=python scripts/validate_outline.py
+[AC1] PASS questions=36 range=28-38 sections=7 named=7 fields_complete=36/36 kinds={"event": 3, "normal": 25, "quant": 8}
+[AC2] PASS event_questions=3 kinds=lose,price_block,win covered=win,lose,price_block/win,lose,price_block
+[AC3] PASS wechat_questions=4 retention=2 handoff=2 same_section=true standalone_block=True
+[AC4] PASS price_numbers=0 scanned_fields=140 banned_digits_in_prose=true
+[HYG] PASS scanned=85 pii=0 placeholders=0
+[MAT] PASS items=12 redacted=12
+[SUMMARY] PASS checks=6 failed=0
+EXIT=0
+RESULT=PASS

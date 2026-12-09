@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[AC3] PASS wechat_questions=4 retention=2 handoff=2 same_section=true standalone_block=True
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0

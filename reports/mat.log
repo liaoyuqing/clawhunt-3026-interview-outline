@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[MAT] PASS items=12 redacted=12
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0

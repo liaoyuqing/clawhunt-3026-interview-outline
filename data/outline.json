@@ -1,0 +1,665 @@
+{
+  "meta": {
+    "title": "招商岗位半结构化访谈提纲（60 分钟）",
+    "project": "会员空间平台 · Stage i 蓝图与命名 · 调研与访谈工具",
+    "audience": "招商业务员（一线）",
+    "duration_minutes": 60,
+    "version": "v1.0",
+    "principle": "★ 为 60 分钟内必问题（合计 55 分钟），○ 为时间允许时补充；每题只问规则与做法，不追问也不记录任何具体价格或折扣数值。",
+    "redaction_rule": "访谈记录与附件一律脱敏：删除手机号、微信号、联系人姓名、企业全称；金额列清空。",
+    "time_plan": {
+      "opening_minutes": 2,
+      "core_minutes": 55,
+      "closing_minutes": 3,
+      "total_minutes": 60
+    }
+  },
+  "sections": [
+    {
+      "no": 1,
+      "name": "岗位概况",
+      "goal": "先建立受访者对自己岗位的真实描述，作为后面所有流程回答的参照系，避免用组织架构图代替实际分工。",
+      "minutes": 6,
+      "questions": [
+        {
+          "id": "Q01",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "先请你用自己的话说一下，你现在这个岗位在团队里是做什么的、向谁汇报？",
+          "purpose": "建立受访者对岗位的自我描述，作为后续流程回答的参照系，避免用组织图代替真实分工。",
+          "process": "岗位与组织",
+          "module": "招商工作台",
+          "followup": "如果只报了岗位名称，追问「上周你实际花时间最多的三件事是什么」；若汇报关系与组织图不一致，记下差异并追问原因。",
+          "fields": [
+            "staff.role_code",
+            "staff.reports_to_id"
+          ]
+        },
+        {
+          "id": "Q02",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：团队里专职做招商的同事现在有几位（按实际在岗算，不含兼职与实习生）？",
+          "ranges": [
+            "A. 一两位",
+            "B. 三到五位",
+            "C. 六到八位",
+            "D. 九位以上"
+          ],
+          "purpose": "判断岗位是单人跑全流程还是流水线分工，决定后续系统按角色切分还是按人切分。",
+          "process": "岗位与组织",
+          "module": "招商工作台",
+          "followup": "选完请对方补一句「有没有人只做线索、不做签约」，确认分工是否真的按阶段切。",
+          "fields": [
+            "org.headcount_snapshot"
+          ]
+        },
+        {
+          "id": "Q03",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "你个人的月度考核指标是哪几项？权重是怎么分的？",
+          "purpose": "拿到真实激励口径，识别系统里哪些数据会被认真填、哪些是走过场。",
+          "process": "目标与考核",
+          "module": "报表与驾驶舱",
+          "followup": "追问考核数据从哪个系统取，以及「哪一项指标的算法你觉得不合理」。",
+          "fields": [
+            "kpi.target_code",
+            "kpi.weight_pct"
+          ]
+        },
+        {
+          "id": "Q04",
+          "core": false,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：你手上同时在跟的活跃客户，通常维持在多少家？",
+          "ranges": [
+            "A. 十家以内",
+            "B. 十一到三十家",
+            "C. 三十一到六十家",
+            "D. 六十家以上"
+          ],
+          "purpose": "估算单人跟进负载，用于校准提醒频次与列表默认筛选。",
+          "process": "目标与考核",
+          "module": "CRM 跟进记录",
+          "followup": "追问「活跃」的定义（多久没联系算不活跃），确认统计口径与系统是否一致。",
+          "fields": [
+            "customer.active_state"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "name": "线索获取与登记",
+      "goal": "把线索从哪来、登记在哪、怎么查重、怎么分配四件事钉到可落库的字段与规则上。",
+      "minutes": 14,
+      "questions": [
+        {
+          "id": "Q05",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "线索主要从哪些渠道来？请把你能想到的渠道一个个说完。",
+          "purpose": "穷举渠道来源，为「线索来源」字段提供真实枚举值，避免系统里只有一个自由文本框。",
+          "process": "线索登记",
+          "module": "CRM 线索池",
+          "followup": "追问「哪个渠道是你自己找的、哪个是公司给的」，区分自拓与派发；再问有没有渠道已经停了。",
+          "fields": [
+            "lead.source_code",
+            "lead.source_channel"
+          ]
+        },
+        {
+          "id": "Q06",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：占比最大的那一个渠道，大约占你全部线索的多少？",
+          "ranges": [
+            "A. 三成以内",
+            "B. 三到五成",
+            "C. 五到七成",
+            "D. 七成以上"
+          ],
+          "purpose": "识别单点依赖风险，决定渠道字段是否需要权重与来源成本。",
+          "process": "线索登记",
+          "module": "CRM 线索池",
+          "followup": "追问「这个渠道最近有没有变差」，判断报表是否要按渠道看转化。",
+          "fields": [
+            "lead.source_share_band"
+          ]
+        },
+        {
+          "id": "Q07",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "拿到一条新线索，你的第一步动作是什么？登记在什么地方、填哪些字段？",
+          "purpose": "还原线索进入系统的真实入口，识别线下表格与系统并存的断点。",
+          "process": "线索登记",
+          "module": "CRM 线索池",
+          "followup": "请对方把字段名念一遍；追问「有没有哪个字段你其实不知道该填什么」以及「填错能不能改」。",
+          "fields": [
+            "lead.entry_form_code",
+            "lead.created_by"
+          ]
+        },
+        {
+          "id": "Q08",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "这些字段里哪几个是必须填的？哪几个你经常空着或者随手填？",
+          "purpose": "找出形式必填但实际无效的字段，作为精简表单与做数据质量的依据。",
+          "process": "线索登记",
+          "module": "CRM 线索池",
+          "followup": "追问空着的原因（不知道、不重要、来不及），并问「必填但不知道时你会填什么」。",
+          "fields": [
+            "lead.required_flag",
+            "lead.completeness_score"
+          ]
+        },
+        {
+          "id": "Q09",
+          "core": true,
+          "kind": "normal",
+          "minutes": 3,
+          "text": "怎么判断一条新线索和已有客户是重复的？由谁判、判错了怎么办？",
+          "purpose": "明确查重主键与责任人，决定系统查重是自动拦截还是人工确认。",
+          "process": "线索查重",
+          "module": "CRM 线索池",
+          "followup": "追问判断依据（公司名、手机号、联系人、地址）；再问「两个人都说是自己的客户，最后听谁的」。",
+          "fields": [
+            "lead.duplicate_of_id",
+            "lead.dedup_rule_code"
+          ]
+        },
+        {
+          "id": "Q10",
+          "core": true,
+          "kind": "normal",
+          "minutes": 3,
+          "text": "新线索分配给谁，由谁决定？有没有写成文的分配规则？",
+          "purpose": "拿到线索所有权规则，判断系统是否需要「分配—回收—申诉」的完整状态机。",
+          "process": "线索分配",
+          "module": "CRM 线索池",
+          "followup": "追问「抢单发生过没有」「多久没人跟进会自动收回」，以及回收后原负责人还能不能看到。",
+          "fields": [
+            "lead.owner_id",
+            "lead.assign_rule_code",
+            "lead.reclaim_at"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 3,
+      "name": "跟进节奏",
+      "goal": "量化首次响应与跟进频次，定义放弃线索的判据，并用一次丢单经历验证漏斗断点。",
+      "minutes": 9,
+      "questions": [
+        {
+          "id": "Q11",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：一条新线索进来，你一般在多长时间内做第一次有效联系？",
+          "ranges": [
+            "A. 半小时内",
+            "B. 半天内",
+            "C. 当天内",
+            "D. 隔天或更久"
+          ],
+          "purpose": "校准首次响应时限的默认阈值，判断是否需要超时提醒。",
+          "process": "首次响应",
+          "module": "CRM 跟进记录",
+          "followup": "追问「超过这个时限会发生什么」（客户跑了、被别人抢、没人管），确认超时是否有后果。",
+          "fields": [
+            "lead.first_response_at",
+            "sla.first_response_band"
+          ]
+        },
+        {
+          "id": "Q12",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "跟进频次是怎么定的？刚接触、已参观、已报价这几个阶段的频率一样吗？",
+          "purpose": "拿到跟进节奏的阶段差异，作为提醒规则的分段依据。",
+          "process": "跟进",
+          "module": "CRM 跟进记录",
+          "followup": "追问「下一次跟进时间会不会写进系统」，以及「忘了跟进最久的一次隔了多久」。",
+          "fields": [
+            "follow_up.next_at",
+            "follow_up.stage_code"
+          ]
+        },
+        {
+          "id": "Q13",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "什么情况下你会放弃一条线索？谁确认它真的放弃了？",
+          "purpose": "定义流失的判定条件，避免线索池里长期堆积僵尸线索。",
+          "process": "线索放弃",
+          "module": "CRM 线索池",
+          "followup": "追问「放弃后还会不会再看」「有没有放弃后又被激活的例子」。",
+          "fields": [
+            "lead.abandon_reason_code",
+            "lead.abandon_confirmed_by"
+          ]
+        },
+        {
+          "id": "Q14",
+          "core": true,
+          "kind": "event",
+          "minutes": 4,
+          "event_kind": "lose",
+          "text": "关键事件题：请回想最近一次丢单——从哪一步开始不对劲，最后是在哪个环节丢的？",
+          "purpose": "用具体案例定位漏斗断点，比直接问转化率更能暴露流程缺口。",
+          "process": "流失复盘",
+          "module": "CRM 跟进记录",
+          "followup": "按时间线追问：谁先接触、参观过没有、报过价没有、客户最后选了谁、事后有没有复盘记录；再问「如果当时有系统提醒，哪一步能救回来」。",
+          "fields": [
+            "event.deal_lost",
+            "lead.lost_reason_code"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 4,
+      "name": "参观接待",
+      "goal": "把接待这件软事情拆成可复用的预约规则、带看路线、讲解材料与跟进窗口。",
+      "minutes": 10,
+      "questions": [
+        {
+          "id": "Q15",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "客户要来看场地，怎么预约？时间由谁定、排期冲突怎么处理？",
+          "purpose": "还原预约链路与排期责任，判断是否需要与前台共用的日历。",
+          "process": "参观预约",
+          "module": "招商工作台",
+          "followup": "追问「同时有两拨客户要同一个时段怎么办」「临时改期谁通知客户」。",
+          "fields": [
+            "visit.appointment_at",
+            "visit.owner_id"
+          ]
+        },
+        {
+          "id": "Q16",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "带看路线是固定的吗？先看哪、后看哪？讲解用什么材料、谁维护？",
+          "purpose": "把接待拆成可复用的路线与材料清单，供知识库沉淀。",
+          "process": "带看与讲解",
+          "module": "知识库 SOP",
+          "followup": "追问路线为什么这么排（朝向、人流、与竞品对比），以及「材料上一次更新是什么时候」。",
+          "fields": [
+            "visit.route_code",
+            "sop.material_id"
+          ]
+        },
+        {
+          "id": "Q17",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "参观结束后，你多久联系客户？聊什么内容？",
+          "purpose": "明确参观后的关键跟进窗口与话术要点，判断是否需要到点提醒。",
+          "process": "参观后跟进",
+          "module": "CRM 跟进记录",
+          "followup": "追问「客户看完最常见的三个异议是什么」，以及异议有没有沉淀成话术。",
+          "fields": [
+            "visit.follow_up_at",
+            "visit.objection_codes"
+          ]
+        },
+        {
+          "id": "Q18",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：看过场地的客户里，最后签约的大约占多少？",
+          "ranges": [
+            "A. 一成以内",
+            "B. 一到三成",
+            "C. 三到五成",
+            "D. 五成以上"
+          ],
+          "purpose": "拿到参观环节的转化基准，作为后续漏斗报表的对照值。",
+          "process": "参观后跟进",
+          "module": "报表与驾驶舱",
+          "followup": "追问「没签的那些最后卡在哪」，并要求举一个具体例子。",
+          "fields": [
+            "funnel.visit_to_contract_band"
+          ]
+        },
+        {
+          "id": "Q19",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "参观这件事上，你和前台、运营是怎么配合的？交接靠口头、群消息还是系统？",
+          "purpose": "找出跨岗位协作的信息断点，决定是否需要接待任务单。",
+          "process": "前台协同",
+          "module": "招商工作台",
+          "followup": "追问「有没有因为没交接清楚出过事故」，请对方讲一次。",
+          "fields": [
+            "visit.frontdesk_task_id"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 5,
+      "name": "报价与审批",
+      "goal": "只问价格政策的载体、折扣权限的层级与审批链，套出审批卡点；全程不记录任何具体数值。",
+      "minutes": 15,
+      "questions": [
+        {
+          "id": "Q20",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "价格政策写在哪里？你怎么拿到最新的一版？",
+          "purpose": "确认价格规则的载体与版本可信度，只问载体不问数值。",
+          "process": "价格政策",
+          "module": "知识库 SOP",
+          "followup": "追问「上一次政策调整是谁通知你的、隔了多久」，以及「有没有拿到过旧版本」。",
+          "fields": [
+            "policy.document_id",
+            "policy.version_no"
+          ]
+        },
+        {
+          "id": "Q21",
+          "core": true,
+          "kind": "normal",
+          "minutes": 3,
+          "text": "折扣权限是怎么分层的？哪一层能批到哪一档？你手上有没有可以直接给的权限？",
+          "purpose": "只问层级与权限边界，用于设计审批流的节点与角色，不记录数值。",
+          "process": "折扣审批",
+          "module": "审批流",
+          "followup": "追问「越级批过没有」；客户拿别家的条件来压时你怎么处理——仍然只记录规则与层级，不追问数字。",
+          "fields": [
+            "approval.discount_level_code",
+            "approval.approver_role_code"
+          ]
+        },
+        {
+          "id": "Q22",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "免租期、付款节奏、附加服务这类特殊条款，走谁的审批？链条一般有几道？",
+          "purpose": "还原非标准条款的审批路径与卡点，判断审批流要支持几级会签。",
+          "process": "特殊条款审批",
+          "module": "审批流",
+          "followup": "追问「哪一道最容易卡」「卡住的时候你怎么催」，以及「有没有先答应客户再补审批的情况」。",
+          "fields": [
+            "approval.term_type_code",
+            "approval.chain_code"
+          ]
+        },
+        {
+          "id": "Q23",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "一份报价单会经过几个版本？版本怎么管理，以哪一版为准？",
+          "purpose": "明确报价单的版本权威，避免客户手里那版和系统里那版不一致。",
+          "process": "报价单版本",
+          "module": "报价单",
+          "followup": "追问「改过的报价怎么让客户知道是新的」「有没有报错过」。",
+          "fields": [
+            "quote.version_no",
+            "quote.current_flag"
+          ]
+        },
+        {
+          "id": "Q24",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：从你提出报价需求到拿到审批结果，通常要多久？",
+          "ranges": [
+            "A. 当天",
+            "B. 一到两天",
+            "C. 三到五天",
+            "D. 一周以上"
+          ],
+          "purpose": "量化审批时效，作为审批流超时提醒的默认值。",
+          "process": "报价时效",
+          "module": "审批流",
+          "followup": "追问「最长的一次等了多久、卡在谁那里」，只问时长，不问金额。",
+          "fields": [
+            "approval.duration_band",
+            "approval.sla_band"
+          ]
+        },
+        {
+          "id": "Q25",
+          "core": true,
+          "kind": "event",
+          "minutes": 4,
+          "event_kind": "price_block",
+          "text": "关键事件题：请讲一次最近报价审批卡住的经历——卡在哪一步、最后怎么解决的？",
+          "purpose": "用真实卡点验证审批链的薄弱环节，比问「审批顺不顺畅」可靠。",
+          "process": "报价时效",
+          "module": "审批流",
+          "followup": "按时间线追问：谁提的、卡在谁、卡了多久、客户当时什么反应、有没有因此丢单、事后有没有改流程。",
+          "fields": [
+            "event.price_blocked",
+            "approval.blocked_node_code"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 6,
+      "name": "签约与交接",
+      "goal": "拿到合同类型与改动权限、签约动作序列、交接字段清单，并用一次赢单经历验证决策因素。",
+      "minutes": 13,
+      "questions": [
+        {
+          "id": "Q26",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "合同有几种模板？客户要改条款时找谁、能不能改？",
+          "purpose": "拿到合同类型与改动权限，判断合同模块是否需要条款级差异管理。",
+          "process": "合同拟定",
+          "module": "合同管理",
+          "followup": "追问「改过的条款谁留存」「法务看不看」，以及「有没有用过客户自己的版本」。",
+          "fields": [
+            "contract.template_id",
+            "contract.clause_change_flow"
+          ]
+        },
+        {
+          "id": "Q27",
+          "core": false,
+          "kind": "normal",
+          "minutes": 3,
+          "text": "签约当天谁在场、走哪些步骤？签完多久算生效？",
+          "purpose": "还原签约动作序列与生效条件，为交接触发点提供依据。",
+          "process": "签约",
+          "module": "合同管理",
+          "followup": "追问「盖章是寄还是当面」「电子签用过没有」，以及生效以哪个动作算。",
+          "fields": [
+            "contract.signed_at",
+            "contract.effective_rule"
+          ]
+        },
+        {
+          "id": "Q28",
+          "core": true,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "签约后要交给会员经理和财务哪些信息？你是怎么交的？",
+          "purpose": "逐项确认交接字段，形成可核对的交接清单，避免口头交接丢信息。",
+          "process": "交接",
+          "module": "会员交接",
+          "followup": "请对方把清单念一遍；追问「哪一项最容易漏」「漏了会出什么问题」。",
+          "fields": [
+            "handover.checklist_code",
+            "handover.to_role_code"
+          ]
+        },
+        {
+          "id": "Q29",
+          "core": false,
+          "kind": "quant",
+          "minutes": 1,
+          "text": "量化题：从签约到会员正式入驻，中间一般隔多久？",
+          "ranges": [
+            "A. 一周内",
+            "B. 一到两周",
+            "C. 两到四周",
+            "D. 四周以上"
+          ],
+          "purpose": "量化交接窗口长度，判断交接任务要在几天内完成才算达标。",
+          "process": "入驻",
+          "module": "会员交接",
+          "followup": "追问「这段时间谁在跟客户」「空档期客户会不会反悔」。",
+          "fields": [
+            "handover.duration_band",
+            "member.onboard_at"
+          ]
+        },
+        {
+          "id": "Q30",
+          "core": true,
+          "kind": "event",
+          "minutes": 4,
+          "event_kind": "win",
+          "text": "关键事件题：请挑最近一次赢单讲讲——客户最后是因为什么决定签的？",
+          "purpose": "提炼赢单的真实决策因素，为会员画像与话术库提供素材。",
+          "process": "签约",
+          "module": "合同管理",
+          "followup": "按时间线追问：第一个接触点是谁、参观后隔了多久签的、竞争对手是谁、哪一句话打动了客户、这个因素能不能复制到别的客户。",
+          "fields": [
+            "event.deal_won",
+            "deal.win_factor_code"
+          ]
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "name": "数据与工具",
+      "goal": "摸清漏斗怎么统计、工具重复到什么程度，并单列询问客户信息在个人微信中的留存与离职交接。",
+      "minutes": 12,
+      "questions": [
+        {
+          "id": "Q31",
+          "core": false,
+          "kind": "normal",
+          "minutes": 2,
+          "text": "现在的漏斗数据是谁在统计、用什么算？你多久看一次？",
+          "purpose": "定位报表的生产者与消费频率，判断驾驶舱该给谁看什么粒度。",
+          "process": "漏斗统计",
+          "module": "报表与驾驶舱",
+          "followup": "追问「报表里的数和你的感觉一致吗」「有没有为了好看手工调过」。",
+          "fields": [
+            "report.funnel_owner",
+            "report.refresh_at"
+          ]
+        },
+        {
+          "id": "Q32",
+          "core": false,
+          "kind": "normal",
+          "minutes": 3,
+          "text": "你现在同时在用哪些系统和表格？同一份信息要在几个地方各录一遍？",
+          "purpose": "盘点工具现状与重复劳动，直接对应工作台的整合范围。",
+          "process": "系统与表格",
+          "module": "招商工作台",
+          "followup": "追问「哪一次录入最没必要」，以及「如果只能留一个工具，你留哪个」。",
+          "fields": [
+            "tool.inventory",
+            "tool.duplicate_entry_flag"
+          ]
+        },
+        {
+          "id": "Q33",
+          "core": true,
+          "kind": "quant",
+          "minutes": 1,
+          "tag": "wechat_retention",
+          "text": "量化题：你的客户里，有多少是靠个人微信在跟的？大约占全部客户的多少？",
+          "ranges": [
+            "A. 几乎没有",
+            "B. 三成以内",
+            "C. 三到七成",
+            "D. 七成以上"
+          ],
+          "purpose": "量化个人微信在客户关系中的真实比重，判断客户信息私有化的风险等级。",
+          "process": "微信留存",
+          "module": "小程序会员端",
+          "followup": "追问「加微信是在哪一步加的」（参观前、参观后、签约后），以及「公司知不知道你加了多少人」。",
+          "fields": [
+            "wechat.retention_share_band"
+          ]
+        },
+        {
+          "id": "Q34",
+          "core": true,
+          "kind": "normal",
+          "minutes": 3,
+          "tag": "wechat_retention",
+          "text": "客户信息在你的个人微信里怎么留存？聊天记录、备注、标签、收藏，哪些在用？有没有备份？",
+          "purpose": "摸清个人微信里的信息形态（不可结构化、不可迁移），为交接制度设计提供依据。",
+          "process": "微信留存",
+          "module": "小程序会员端",
+          "followup": "追问「换手机丢过记录没有」「重要承诺是只在微信说过还是也进了系统」；请对方演示备注与标签的实际写法（隐去真实信息）。",
+          "fields": [
+            "wechat.retention_form_code",
+            "wechat.backup_flag"
+          ]
+        },
+        {
+          "id": "Q35",
+          "core": true,
+          "kind": "normal",
+          "minutes": 3,
+          "tag": "wechat_handoff",
+          "text": "如果你明天离职，微信里的这些客户怎么交出去？现在有没有成文的交接办法？",
+          "purpose": "确认客户资产在离职场景下的可交接性，这是数据主权与合规的关键一问。",
+          "process": "离职交接",
+          "module": "会员交接",
+          "followup": "追问「交接时聊天记录能不能导出」「接手的人怎么知道聊到哪一步」「公司有没有要求把微信客户导进系统」；只记录做法与制度，不涉及个人隐私。",
+          "fields": [
+            "handoff.wechat_method_code",
+            "handoff.record_export_flag"
+          ]
+        },
+        {
+          "id": "Q36",
+          "core": false,
+          "kind": "normal",
+          "minutes": 1,
+          "tag": "wechat_handoff",
+          "text": "离职交接时，客户名单和聊天记录是由谁验收的？验收完留痕在哪个系统或表格里？",
+          "purpose": "确认交接是否有验收责任人与留痕，避免「口头交完就断线」导致客户信息彻底丢失。",
+          "process": "离职交接",
+          "module": "会员交接",
+          "followup": "追问「有没有交接单模板」「不交接会有什么后果」，以及「接手人多久内必须回访客户」；只记录制度与留痕位置。",
+          "fields": [
+            "handoff.acceptance_by",
+            "handoff.ledger_ref"
+          ]
+        }
+      ]
+    }
+  ]
+}

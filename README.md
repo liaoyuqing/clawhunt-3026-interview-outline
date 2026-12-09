@@ -64,7 +64,7 @@ python -m pytest -q                   # 跑断言与反向对照
 
 ## 反向对照（证明检查会变红）
 
-`tests/test_outline_ac.py::test_validator_detects_price_number` 往报价部分注入「每平 5 元」，断言校验脚本 EXIT=4 且输出 `[AC4] FAIL`；`test_validator_detects_question_shortfall` 把题数删到 27，断言 `[AC1] FAIL`。两条都通过，说明绿灯不是因为检查太松。
+`tests/test_outline_ac.py::test_validator_detects_price_number` 往报价部分注入「每平 5 元」，断言校验脚本 EXIT=4 且输出 `[AC4] FAIL`；`test_validator_detects_question_shortfall` 把题数删到 26（低于下限 28），断言 `[AC1] FAIL`。两条都通过，说明绿灯不是因为检查太松。
 
 ## 交付边界与说明
 
@@ -77,7 +77,7 @@ python -m pytest -q                   # 跑断言与反向对照
 
 | 对接点 | 说明 |
 | --- | --- |
-| 线索池（线索登记/查重/分配） | 提纲 Q05–Q010 的答案直接产出线索字段与查重规则；映射表 `db_fields` 列给出候选字段名 |
+| 线索池（线索登记/查重/分配） | 提纲 Q05–Q10 的答案直接产出线索字段与查重规则；映射表 `db_fields` 列给出候选字段名 |
 | 审批流（折扣/特殊条款） | Q21、Q22、Q25 只收层级与卡点，用于节点与超时建模 |
 | 会员交接 | Q28、Q35、Q36 产出交接清单与验收留痕的字段需求 |
 | 报表与驾驶舱 | Q18、Q31 的区间答案作为转化基准的初始对照值 |

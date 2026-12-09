@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[AC4] PASS price_numbers=0 scanned_fields=140 banned_digits_in_prose=true
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0

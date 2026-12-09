@@ -1,0 +1,79 @@
+{
+  "pid": 3026,
+  "checks": [
+    {
+      "ac": "deliverables",
+      "command": "python scripts/build_docs.py",
+      "exit": 0,
+      "output": [
+        "WROTE 01-招商岗位访谈提纲.docx 47362 bytes",
+        "WROTE 01-招商岗位访谈提纲.md 26550 bytes",
+        "WROTE 02-材料索取清单.docx 39863 bytes",
+        "WROTE 02-材料索取清单.md 5110 bytes",
+        "WROTE 03-题目与业务流程映射表.csv 11459 bytes",
+        "WROTE 03-题目与业务流程映射表.docx 38994 bytes",
+        "WROTE 03-题目与业务流程映射表.md 9777 bytes",
+        "RESULT=OK"
+      ],
+      "ok": true
+    },
+    {
+      "ac": "AC1",
+      "command": "python scripts/validate_outline.py",
+      "exit": 0,
+      "output": [
+        "[AC1] PASS questions=36 range=28-38 sections=7 named=7 fields_complete=36/36 kinds={\"event\": 3, \"normal\": 25, \"quant\": 8}"
+      ],
+      "log": "reports/ac1.log",
+      "ok": true
+    },
+    {
+      "ac": "AC2",
+      "command": "python scripts/validate_outline.py",
+      "exit": 0,
+      "output": [
+        "[AC2] PASS event_questions=3 kinds=lose,price_block,win covered=win,lose,price_block/win,lose,price_block"
+      ],
+      "log": "reports/ac2.log",
+      "ok": true
+    },
+    {
+      "ac": "AC3",
+      "command": "python scripts/validate_outline.py",
+      "exit": 0,
+      "output": [
+        "[AC3] PASS wechat_questions=4 retention=2 handoff=2 same_section=true standalone_block=True"
+      ],
+      "log": "reports/ac3.log",
+      "ok": true
+    },
+    {
+      "ac": "AC4",
+      "command": "python scripts/validate_outline.py",
+      "exit": 0,
+      "output": [
+        "[AC4] PASS price_numbers=0 scanned_fields=140 banned_digits_in_prose=true"
+      ],
+      "log": "reports/ac4.log",
+      "ok": true
+    }
+  ],
+  "pytest": {
+    "command": "python -m pytest -v",
+    "exit": 0,
+    "tail": [
+      "",
+      "============================= 24 passed in 0.65s =============================="
+    ],
+    "log": "reports/pytest.log"
+  },
+  "artifacts": {
+    "01-招商岗位访谈提纲.docx": 47362,
+    "01-招商岗位访谈提纲.md": 26550,
+    "02-材料索取清单.docx": 39863,
+    "02-材料索取清单.md": 5110,
+    "03-题目与业务流程映射表.csv": 11459,
+    "03-题目与业务流程映射表.docx": 38994,
+    "03-题目与业务流程映射表.md": 9777
+  }
+}

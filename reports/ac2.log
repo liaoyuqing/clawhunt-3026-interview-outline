@@ -1,0 +1,5 @@
+COMMAND=python scripts/validate_outline.py
+[AC2] PASS event_questions=3 kinds=lose,price_block,win covered=win,lose,price_block/win,lose,price_block
+RESULT=PASS
+EXIT=0
+VALIDATOR_EXIT=0
